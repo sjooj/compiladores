@@ -1,0 +1,6 @@
+/* Exemplo com erro lexico (caractere invalido '@') */
+void main(void) {
+    int x;
+    x = 10 @ 5;
+    output(x);
+}

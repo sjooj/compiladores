@@ -1,0 +1,6 @@
+/* Exemplo com erro sintatico (falta ponto e virgula) */
+void main(void) {
+    int x
+    x = 10;
+    output(x);
+}
