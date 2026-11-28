@@ -23,11 +23,16 @@ compilador_cminus/
 ├── GEMINI.md           # Ponteiro para AGENTS.md e CONTEXTO.md
 ├── CONTEXTO.md         # Este arquivo (mapa vivo do projeto)
 ├── DEVLOG.md           # Log cronológico de desenvolvimento
-├── Makefile            # Build com mingw32-make (alvos: all, test_symtab, clean)
+├── Makefile            # Build com mingw32-make (alvos: all, test_symtab, test_backend, clean)
 ├── ast.h               # Contrato compartilhado da AST (NoAST, TipoNo, TipoDado)
 ├── symtab.h            # Interface da Tabela de Símbolos
-├── symtab.cpp          # Implementação da Tabela de Símbolos (pronta e testada)
-├── test_symtab.cpp     # Teste unitário simples da Tabela de Símbolos
+├── symtab.cpp          # Implementação da Tabela de Símbolos
+├── semantic.h          # Interface do Analisador Semântico
+├── semantic.cpp        # Implementação do Analisador Semântico
+├── tac.h               # Interface do Gerador de Código Intermediário (3 endereços)
+├── tac.cpp             # Implementação do Gerador de TAC (padrão do material de apoio)
+├── test_symtab.cpp     # Teste unitário isolado da Tabela de Símbolos
+├── test_backend.cpp    # Teste integrado isolado da Trilha B (SymTab + Semântico + TAC)
 └── exemplos/
     ├── valido.cm       # Exemplo C- válido (função, if/else, input/output)
     ├── gcd.cm          # Exemplo clássico do Louden (MDC)
@@ -53,10 +58,10 @@ compilador_cminus/
 
 ### Trilha B (Pessoa B — Semântica & TAC)
 - [x] `B1` `symtab.h` / `symtab.cpp` (Tabela de Símbolos com `input`/`output` pré-registrados e escopos aninhados)
-- [ ] `B2` `semantic.h` / `semantic.cpp` (escopos, duplicatas, variáveis/funções não declaradas)
-- [ ] `B3` `semantic.cpp` (checagem de tipos, `main()`, `input()`, `output()`)
-- [ ] `B4` `tac.h` / `tac.cpp` (expressões, atribuições, vetores)
-- [ ] `B5` `tac.cpp` (`if`/`else`, `while`, funções, `input`/`output`)
+- [x] `B2` `semantic.h` / `semantic.cpp` (escopos, duplicatas, variáveis/funções não declaradas)
+- [x] `B3` `semantic.cpp` (checagem de tipos, `main()`, `input()`, `output()`, vetores e `return`)
+- [x] `B4` `tac.h` / `tac.cpp` (expressões, atribuições, vetores com deslocamento `* 4`)
+- [x] `B5` `tac.cpp` (`if`/`else`, `while`, funções, chamadas encadeadas, `input`/`output`)
 
 ### Integração e Entregáveis
 - [ ] `I1–I2` `main.cpp` + testes ponta a ponta
@@ -64,7 +69,20 @@ compilador_cminus/
 
 ---
 
-## 4. Contratos e Decisões Técnicas Atuais
+## 4. Contratos e Convenções Técnicas
+
 - **AST (`ast.h`):** estrutura única `NoAST` com `tipoNo`, `tipoDado`, `lexema`, `valorInt`, `ehVetor`, `linha` e `std::vector<NoAST*> filhos`.
-- **Escopos na Tabela de Símbolos (`symtab.h/.cpp`):** convenção de nomes hierárquicos com `/` (ex.: `"global"`, `"main"`, `"main/b1"`). `buscar()` sobe do escopo mais interno até `"global"`. Todos os símbolos permanecem no `std::vector<Simbolo>` para impressão completa ao final.
-- **Pré-definidas:** `input` (`int`, 0 params) e `output` (`void`, 1 param `int`) são inseridas automaticamente no construtor de `TabelaSimbolos`.
+  - Alinhada ao material `AAS` do professor: árvore abstrata limpa, sem nós redundantes (`termo`, `fator`, parênteses).
+- **Tabela de Símbolos (`symtab.h/.cpp`):**
+  - Escopos hierárquicos com `/` (`"global"`, `"main"`, `"main/b1"`). `buscar()` sobe do escopo mais interno até `"global"`.
+  - Todos os símbolos permanecem armazenados para impressão completa ao final da compilação.
+  - `input` (`int`, 0 params) e `output` (`void`, 1 param `int`) são pré-registrados automaticamente.
+- **Analisador Semântico (`semantic.h/.cpp`):**
+  - Percorre `NoAST*` verificando duplicatas no mesmo escopo, variáveis `void`, uso sem declaração, compatibilidade de tipos em expressões/atribuições/vetores/`return`, chamadas (`input`, `output` e funções do usuário) e presença de `main()`.
+  - Mensagem exata: `ERRO SEMANTICO: identificador "id" - LINHA: X` (impressa em `stderr`).
+- **Código Intermediário — TAC (`tac.h/.cpp`, seguindo Seção 2 do material `GCI` do professor):**
+  - Temporários: `t1`, `t2`, ... | Rótulos: `_L1:`, `_L2:` | Funções: `L_<nome>:`
+  - Expressões: `t1 = a + b` e relacionais `t1 = (a == b)`
+  - Controle de fluxo com `ifFalse`: `ifFalse t1 goto _L1` e `goto _L2`
+  - Acesso indexado em vetores (4 bytes por `int`): `t1 = i * 4`, leitura `t2 = v[t1]`, escrita `v[t1] = t2`
+  - Chamadas: avalia argumentos antes de emitir `param arg`, depois `t = call f, n` (ou `call f, n` se `void`); para `output(x)`, emite `output x` (conforme exemplo do enunciado).
