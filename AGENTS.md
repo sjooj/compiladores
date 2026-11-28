@@ -65,3 +65,4 @@ Este documento define as regras que **qualquer agente** (Gemini, Claude, Codex, 
 ## 3. Regras de Higiene
 - **Nunca** coloque caminhos absolutos de máquina (como `C:\Users\...`) em `CONTEXTO.md`, `DEVLOG.md`, `Makefile` ou código-fonte.
 - Sempre teste a compilação com `mingw32-make` (ou `g++`) antes de considerar uma tarefa concluída.
+- **Mensagens de commit:** escreva mensagens curtas e diretas em português, **sem** prefixos de Conventional Commits (`feat:`, `chore:`, `fix:`, etc.) — apenas a mensagem principal (ex.: `implementa analisador semantico`).
