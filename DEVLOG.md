@@ -72,3 +72,55 @@ Registro cronológico de alterações. Sempre incluir data, papel (Pessoa A/B), 
 ### Validação
 - Compilado e executado com `mingw32-make test_backend && ./test_backend.exe` (`g++ 4.7.2 -Wall -Wextra`).
 - Resultado: zero warnings; Teste 1 (programa válido com função, `if`/`else`, `while`, vetor, `input`/`output`) gerou Tabela de Símbolos e TAC corretos; Teste 2 detectou os 6 erros semânticos esperados no formato exato.
+
+---
+
+## 2026-11-27 — Pessoa A — Front-End completo (A1–A6), integração (I1–I2) e README (E1)
+
+### O que foi feito
+- Scanner em Flex (`scanner.l`): palavras-chave, `ID`, `NUM`, operadores, delimitadores, comentários `/* */` com contagem de linha, lista de tokens e erro léxico que interrompe a compilação (inclusive comentário não fechado e `ID` misturado com dígitos).
+- Parser em Bison (`parser.y`): gramática C− completa do Louden, construção da AST conforme `ast.h`, `else` pendurado resolvido por precedência, mensagens `%error-verbose` reformatadas para o padrão do enunciado e recuperação de erros com `error` (declarações, comandos e nível global).
+- `ast.cpp`: `criarNo`, `adicionarFilho` (ignora `NULL`), `liberarAST`, impressão textual indentada e geração de `ast.dot` (Graphviz).
+- `main.cpp`: encadeia scanner → parser → semântico → saídas (tokens, Tabela de Símbolos, AST texto + `.dot`, TAC).
+- `README.md` com instruções de compilação/execução, formato das saídas e decisões de projeto.
+- Nenhuma assinatura de `ast.h` nem o `Makefile` foram alterados.
+
+### Arquivos criados/alterados
+- `scanner.l`
+- `parser.y`
+- `ast.cpp`
+- `main.cpp`
+- `README.md`
+- `CONTEXTO.md`
+- `DEVLOG.md`
+
+### Validação
+- `mingw32-make` (com `MinGW/msys/1.0/bin` no `PATH`): compila com `-Wall -Wextra`, sem warnings e sem conflitos no Bison.
+- `exemplos/gcd.cm` e `exemplos/valido.cm`: tabela, AST e TAC corretos (exit 0).
+- `exemplos/erro_lex.cm` → `ERRO LEXICO: "@" - LINHA: 4`; `exemplos/erro_sin.cm` → um único erro sintático (recuperação sem cascata); `exemplos/erro_sem.cm` → erros em `x` (linha 4) e `y` (linha 5).
+- Testes extras: vetores globais/parâmetros `int a[]`, `while`, `if` aninhado com `else ;`, comentário não fechado, vários erros sintáticos no mesmo arquivo.
+- `mingw32-make test_backend` continua passando.
+
+---
+
+## 2026-12-03 — Pessoa A — Bateria de testes estilo apresentação e ajustes
+
+### O que foi feito
+- Rodados os programas de teste usados em anos anteriores (ordenação por seleção com e sem erro, MDC, `if`, `if-else`, `while`, `while`+`if`, aritmética) e uma bateria própria com erros léxicos, sintáticos e semânticos.
+- `parser.y`: novas regras de recuperação (`tipo ID ( error ) bloco` e `error bloco`) que eliminam erros em cascata. Exemplo: `int a[], in low` passou de 10 mensagens para 1. Mensagem `esperado "}"` quando o arquivo termina com um bloco aberto.
+- `semantic.cpp` (ajuste pequeno na parte da Pessoa B): `main` precisa ser a última declaração e ter a forma `void main(void)`. Sem `main`, o erro não sai mais com `LINHA: 0`.
+- `main.cpp`: sem argumentos, lê `input.txt`; imprime o nome do arquivo compilado.
+- `README.md`: atualizado com as mudanças.
+
+### Arquivos alterados
+- `parser.y`
+- `semantic.cpp`
+- `main.cpp`
+- `README.md`
+- `CONTEXTO.md`
+- `DEVLOG.md`
+
+### Validação
+- `mingw32-make` sem warnings e sem conflitos; `test_backend` continua passando.
+- 10 programas válidos com exit 0; cada caso de erro gera exatamente a mensagem esperada, sem cascata.
+

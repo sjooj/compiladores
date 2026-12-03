@@ -23,8 +23,13 @@ compilador_cminus/
 ├── GEMINI.md           # Ponteiro para AGENTS.md e CONTEXTO.md
 ├── CONTEXTO.md         # Este arquivo (mapa vivo do projeto)
 ├── DEVLOG.md           # Log cronológico de desenvolvimento
+├── README.md           # Instrucoes de compilacao/execucao e decisoes de projeto
 ├── Makefile            # Build com mingw32-make (alvos: all, test_symtab, test_backend, clean)
+├── scanner.l           # Analisador lexico (Flex) + lista de tokens
+├── parser.y            # Gramatica C- (Bison), construcao da AST e recuperacao de erros
 ├── ast.h               # Contrato compartilhado da AST (NoAST, TipoNo, TipoDado)
+├── ast.cpp             # Criacao, liberacao e impressao da AST (texto + .dot)
+├── main.cpp            # Ponto de entrada: encadeia todas as fases
 ├── symtab.h            # Interface da Tabela de Símbolos
 ├── symtab.cpp          # Implementação da Tabela de Símbolos
 ├── semantic.h          # Interface do Analisador Semântico
@@ -51,10 +56,10 @@ compilador_cminus/
 - [x] `0.3` Arquivos de exemplo em `exemplos/`
 
 ### Trilha A (Pessoa A — Front-End)
-- [ ] `A1–A2` `scanner.l` (tokens, comentários, linha, erro léxico)
-- [ ] `A3` `ast.cpp` (construtores e liberação)
-- [ ] `A4–A5` `parser.y` (gramática C−, AST, `%error-verbose` + recuperação)
-- [ ] `A6` Impressão da AST (texto + `ast.dot`)
+- [x] `A1–A2` `scanner.l` (tokens, comentários, linha, erro léxico)
+- [x] `A3` `ast.cpp` (construtores e liberação)
+- [x] `A4–A5` `parser.y` (gramática C−, AST, `%error-verbose` + recuperação)
+- [x] `A6` Impressão da AST (texto + `ast.dot`)
 
 ### Trilha B (Pessoa B — Semântica & TAC)
 - [x] `B1` `symtab.h` / `symtab.cpp` (Tabela de Símbolos com `input`/`output` pré-registrados e escopos aninhados)
@@ -64,8 +69,9 @@ compilador_cminus/
 - [x] `B5` `tac.cpp` (`if`/`else`, `while`, funções, chamadas encadeadas, `input`/`output`)
 
 ### Integração e Entregáveis
-- [ ] `I1–I2` `main.cpp` + testes ponta a ponta
-- [ ] `E1–E4` `README.md`, saídas de exemplo, relatório e revisão cruzada
+- [x] `I1–I2` `main.cpp` + testes ponta a ponta (todos os `exemplos/` com o resultado esperado)
+- [x] `E1` `README.md`
+- [ ] `E2–E4` Saídas de exemplo salvas, relatório (com participação de cada membro) e revisão cruzada
 
 ---
 
@@ -86,3 +92,17 @@ compilador_cminus/
   - Controle de fluxo com `ifFalse`: `ifFalse t1 goto _L1` e `goto _L2`
   - Acesso indexado em vetores (4 bytes por `int`): `t1 = i * 4`, leitura `t2 = v[t1]`, escrita `v[t1] = t2`
   - Chamadas: avalia argumentos antes de emitir `param arg`, depois `t = call f, n` (ou `call f, n` se `void`); para `output(x)`, emite `output x` (conforme exemplo do enunciado).
+- **Scanner (`scanner.l`):**
+  - `ID = letra+`, `NUM = dígito+` (Louden); sequências mistas (`x1`, `10abc`) e caracteres inválidos geram erro léxico e `exit(1)`.
+  - Comentário `/* */` não fechado: `ERRO LEXICO: "/*"` na linha de abertura.
+  - Global `int linha`; ID/NUM passam `InfoToken {lexema, linha}` (definido em `%code requires` do `parser.y`); demais tokens passam só a linha. `imprimirTokens()` imprime a sequência de tokens.
+- **Parser (`parser.y`):**
+  - Globais exportadas: `NoAST* raizAST`, `int totalErrosSintaticos`.
+  - `yyerror` reescreve a mensagem do `%error-verbose` no formato do enunciado (tokens com alias, ex.: `PVIRG ";"`).
+  - Recuperação com `error`: `tipo error ;` (decl. de variável), `tipo ID ( error ) bloco` (parâmetros), `error ;` e `error bloco` (comando), `error ;`/`error }` (decl. global). Nenhum conflito no Bison.
+  - Sem lista de esperados no `%error-verbose` e token `fim de arquivo` → mensagem `esperado "}"`.
+  - Comando vazio `;` vira `NULL` (ignorado por `adicionarFilho`), exceto como corpo de `if`/`while`, onde vira `NO_BLOCO` vazio.
+  - Parâmetros e argumentos são filhos diretos de `NO_DECL_FUNC`/`NO_CHAMADA` (nós auxiliares temporários são desmontados).
+- **Regra de `main` (`semantic.cpp`):** a última declaração deve ser `void main(void)`; senão `ERRO SEMANTICO: identificador "main"` (linha da `main` ou da última declaração, nunca 0).
+- **Driver (`main.cpp`):** `compilador.exe <arquivo.cm> [saida.dot]`; sem argumentos lê `input.txt`. Erro sintático → para antes do semântico. Erro semântico → imprime Tabela e AST, mas não gera TAC. Erros em `stderr`, código de saída 1.
+- **Toolchain real verificado:** `g++ 6.3.0` (MinGW), `flex 2.5.35` e `bison 2.4.2` em `MinGW/msys/1.0/bin` (precisa estar no `PATH`).
