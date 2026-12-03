@@ -124,3 +124,22 @@ Registro cronológico de alterações. Sempre incluir data, papel (Pessoa A/B), 
 - `mingw32-make` sem warnings e sem conflitos; `test_backend` continua passando.
 - 10 programas válidos com exit 0; cada caso de erro gera exatamente a mensagem esperada, sem cascata.
 
+---
+
+## 2026-12-03 — Pessoa A — Testes por fase (lex/par/sem/tac) e ajustes no léxico
+
+### O que foi feito
+- Rodados 17 programas de teste separados por fase (léxico, sintático, semântico e TAC), usados por outro grupo da turma. Todos deram o resultado esperado: palavras reservadas × identificadores (`iff`, `Int`), comentário com `/*` dentro, precedência e associatividade à esquerda (`a - b - c` = `(a - b) - c`), escopos com sombreamento, variável fora do bloco, redeclaração.
+- `scanner.l`: caractere UTF-8 (ex.: `ã`) agora aparece inteiro na mensagem de erro léxico, e não um byte quebrado.
+- `parser.y`: `NUM` normalizado (`001` vira `1` na AST e no TAC).
+
+### Arquivos alterados
+- `scanner.l`
+- `parser.y`
+- `CONTEXTO.md`
+- `DEVLOG.md`
+
+### Validação
+- `mingw32-make` sem warnings e sem conflitos; `test_backend` passando.
+- Regressão de 51 programas (válidos e com erros léxicos, sintáticos e semânticos): todos com o código de saída e a mensagem esperados.
+

@@ -95,6 +95,8 @@ compilador_cminus/
 - **Scanner (`scanner.l`):**
   - `ID = letra+`, `NUM = dígito+` (Louden); sequências mistas (`x1`, `10abc`) e caracteres inválidos geram erro léxico e `exit(1)`.
   - Comentário `/* */` não fechado: `ERRO LEXICO: "/*"` na linha de abertura.
+  - Caractere acentuado fora de comentário (UTF-8, ex.: `ã`) gera erro léxico com o caractere inteiro (`%option 8bit`).
+  - Números são normalizados no parser: `001` vira `1` na AST e no TAC (a lista de tokens mostra o lexema original).
   - Global `int linha`; ID/NUM passam `InfoToken {lexema, linha}` (definido em `%code requires` do `parser.y`); demais tokens passam só a linha. `imprimirTokens()` imprime a sequência de tokens.
 - **Parser (`parser.y`):**
   - Globais exportadas: `NoAST* raizAST`, `int totalErrosSintaticos`.

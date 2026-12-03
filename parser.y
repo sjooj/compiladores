@@ -267,8 +267,12 @@ fator
     | var                               { $$ = $1; }
     | chamada                           { $$ = $1; }
     | NUM {
-          $$ = criarNo(NO_NUM, $1.lexema, $1.linha, TIPO_INT);
-          $$->valorInt = atoi($1.lexema);
+          /* guarda o valor normalizado: "001" vira "1" na AST e no TAC */
+          int valor = atoi($1.lexema);
+          char texto[16];
+          sprintf(texto, "%d", valor);
+          $$ = criarNo(NO_NUM, texto, $1.linha, TIPO_INT);
+          $$->valorInt = valor;
           free($1.lexema);
       }
     ;
