@@ -44,6 +44,7 @@ static void guardarInfo() {
 #define TOK(t)       { registrar(#t); yylval.linha = linha; return t; }
 %}
 
+%option 8bit
 %option noyywrap
 %option nounput
 %option noinput
@@ -94,6 +95,7 @@ LETRA   [a-zA-Z]
 
 \n                      { linha++; }
 [ \t\r]+                { /* ignora espacos em branco */ }
+[\xC2-\xF4][\x80-\xBF]+ { erroLexico(yytext, linha); /* caractere acentuado (UTF-8) inteiro, ex.: "ã" */ }
 .                       { erroLexico(yytext, linha); }
 
 %%

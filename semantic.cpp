@@ -40,10 +40,15 @@ bool AnalisadorSemantico::analisar(const NoAST* raiz, TabelaSimbolos& tab) {
         analisarComando(raiz, "global");
     }
 
-    // Regra minima de C-: programa deve possuir funcao main()
+    // Regra de C- (Louden): a ultima declaracao do programa deve ser "void main(void)"
+    const NoAST* ultima = raiz->filhos.empty() ? NULL : raiz->filhos.back();
+    int linhaFinal = ultima ? ultima->linha : raiz->linha;
     const Simbolo* mainSim = tabela->buscar("main", "global");
-    if (!mainSim || mainSim->categoria != CAT_FUNC || !mainSim->params.empty()) {
-        reportarErro("main", mainSim ? mainSim->linha : 0);
+    if (!mainSim || mainSim->categoria != CAT_FUNC || !mainSim->params.empty() ||
+        mainSim->tipo != TIPO_VOID) {
+        reportarErro("main", mainSim ? mainSim->linha : linhaFinal);
+    } else if (!ultima || ultima->tipoNo != NO_DECL_FUNC || ultima->lexema != "main") {
+        reportarErro("main", mainSim->linha);
     }
 
     return totalErros == 0;

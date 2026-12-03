@@ -27,6 +27,8 @@ compiladores/
 ├── DEVLOG.md           # Log cronológico de desenvolvimento
 ├── .gitignore          # Ignora binários (.exe), arquivos gerados por Flex/Bison e ast.dot
 ├── Makefile            # Build com mingw32-make (alvos: all, test_symtab, test_backend, clean)
+├── scanner.l           # Analisador lexico (Flex) + lista de tokens
+├── parser.y            # Gramatica C- (Bison), construcao da AST e recuperacao de erros
 ├── ast.h               # Contrato compartilhado da AST (NoAST, TipoNo, TipoDado)
 ├── ast.cpp             # Criação, liberação e impressão da AST (texto + .dot)
 ├── scanner.l           # Analisador léxico em Flex (tokens, comentários, erro léxico)
