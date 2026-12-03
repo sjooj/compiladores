@@ -1,4 +1,4 @@
-// ast.cpp - Construcao, liberacao e impressao da Arvore Sintatica Abstrata (Pessoa A)
+// ast.cpp - Construcao, liberacao e impressao da Arvore Sintatica Abstrata
 #include "ast.h"
 #include <iostream>
 #include <fstream>

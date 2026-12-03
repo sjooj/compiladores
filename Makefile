@@ -3,7 +3,7 @@ CXXFLAGS = -Wall -Wextra
 FLEX = flex
 BISON = bison
 
-# Alvo principal (compilador completo apos integracao A + B)
+# Alvo principal (compilador completo)
 TARGET = compilador.exe
 
 all: $(TARGET)
@@ -17,7 +17,7 @@ lex.yy.c: scanner.l parser.tab.h
 $(TARGET): lex.yy.c parser.tab.c ast.cpp symtab.cpp semantic.cpp tac.cpp main.cpp
 	$(CXX) $(CXXFLAGS) -o $(TARGET) lex.yy.c parser.tab.c ast.cpp symtab.cpp semantic.cpp tac.cpp main.cpp
 
-# Alvos auxiliares para a Pessoa B compilar e testar seus modulos de forma independente
+# Alvos auxiliares para testar a tabela de simbolos, semantica e TAC isoladamente
 test_symtab: symtab.cpp test_symtab.cpp
 	$(CXX) $(CXXFLAGS) -o test_symtab.exe symtab.cpp test_symtab.cpp
 

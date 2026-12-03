@@ -43,7 +43,7 @@ struct NoAST {
           linha(0) {}
 };
 
-// Funcoes a serem implementadas em ast.cpp (Pessoa A)
+// Operacoes da AST implementadas em ast.cpp
 NoAST* criarNo(TipoNo tipo, const std::string& lexema, int linha, TipoDado tipoDado = TIPO_INDEFINIDO);
 void adicionarFilho(NoAST* pai, NoAST* filho);
 void liberarAST(NoAST* raiz);

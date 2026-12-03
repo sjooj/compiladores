@@ -1,5 +1,5 @@
 %{
-/* parser.y - Analisador sintatico da linguagem C- e construcao da AST (Pessoa A)
+/* parser.y - Analisador sintatico da linguagem C- e construcao da AST
  * Gramatica do Apendice A do livro de Kenneth C. Louden. */
 #include <cstdio>
 #include <cstdlib>

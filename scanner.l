@@ -1,5 +1,5 @@
 %{
-/* scanner.l - Analisador lexico da linguagem C- (Pessoa A) */
+/* scanner.l - Analisador lexico da linguagem C- */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
