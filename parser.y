@@ -120,6 +120,12 @@ decl_func
           }
           adicionarFilho($$, $6);
       }
+    | tipo ID APAR error FPAR bloco {
+          /* recuperacao: erro na lista de parametros; descarta ate ')' e segue com o corpo */
+          $$ = NULL;
+          free($2.lexema);
+          liberarAST($6);
+      }
     ;
 
 params
@@ -172,6 +178,7 @@ comando
     | cmd_iteracao                      { $$ = $1; }
     | cmd_retorno                       { $$ = $1; }
     | error PVIRG                       { yyerrok; $$ = NULL; }
+    | error bloco                       { yyerrok; $$ = NULL; liberarAST($2); /* ex.: if (x < 1 { ... } */ }
     ;
 
 cmd_expr
@@ -314,6 +321,8 @@ void yyerror(const char* msg) {
             lista = lista.substr(p + 4);
         }
         esperado += traduzirToken(lista);
+    } else if (inesperado == "fim de arquivo") {
+        esperado = "}";  /* arquivo acabou com bloco aberto */
     } else {
         esperado = "comando ou declaracao valida";
     }
